@@ -1,8 +1,11 @@
 import json
+import os
 
 from ashby_api import get_jobs as get_ashby_jobs
 from greenhouse_api import get_job as get_greenhouse_job
 from greenhouse_api import get_jobs as get_greenhouse_jobs
+from workday_api import get_job as get_workday_job
+from workday_api import get_jobs as get_workday_jobs
 from html_parser import html_to_text
 from job_analysis import (
     build_seniority_summary,
@@ -14,10 +17,7 @@ from job_analysis import (
 )
 
 
-# "greenhouse" uses a Greenhouse board token; "ashby" uses the final component
-# of its hosted board URL (for example, `Acme` from jobs.ashbyhq.com/Acme).
-JOB_SOURCE = "greenhouse"
-COMPANY_TOKEN = "figma"
+COMPANY_KEY = "figma"
 # Keep roles that are available in any of these cities. Multi-city listings are
 # retained and their complete location string is preserved in the output.
 LOCATION_FILTER = ("san_francisco", "oakland", "new_york", "boston")
@@ -25,10 +25,23 @@ LOCATION_FILTER = ("san_francisco", "oakland", "new_york", "boston")
 JOB_SOURCES = {
     "greenhouse": (get_greenhouse_jobs, get_greenhouse_job),
     "ashby": (get_ashby_jobs, None),
+    "workday": (get_workday_jobs, get_workday_job),
 }
+COMPANIES_FILE = os.path.join(os.path.dirname(__file__), "companies.json")
 
 
-def analyze_jobs(company_token, location_keyword=None, source=JOB_SOURCE):
+def get_company_config(company_key):
+    """Return the source portal and board identifier for a configured company."""
+    with open(COMPANIES_FILE) as file:
+        companies = json.load(file)
+
+    try:
+        return companies[company_key]
+    except KeyError as error:
+        raise ValueError(f"Unknown company: {company_key}") from error
+
+
+def analyze_jobs(company_token, location_keyword=None, source="greenhouse"):
     analyzed_jobs = []
     try:
         get_jobs, get_job = JOB_SOURCES[source]
@@ -42,6 +55,11 @@ def analyze_jobs(company_token, location_keyword=None, source=JOB_SOURCE):
     job_titles = [job["title"] for job in jobs]
 
     for job in jobs:
+        detail = None
+        if job.get("requires_detail_for_location") and get_job:
+            detail = get_job(company_token, job["id"])
+            job["location"] = {"name": detail.get("location", job["location"]["name"])}
+
         if (
             location_keyword
             and not matches_location(job["location"]["name"], location_keyword)
@@ -50,12 +68,18 @@ def analyze_jobs(company_token, location_keyword=None, source=JOB_SOURCE):
 
         description_html = job.get("content")
         if description_html is None and get_job:
-            description_html = get_job(company_token, job["id"]).get("content", "")
+            detail = detail or get_job(company_token, job["id"])
+            description_html = detail.get("content", "")
         description = html_to_text(description_html or "")
         # Use title signals first, then description evidence for ambiguous titles.
         engineering_relevance_score = score_job(job["title"], description)
         seniority = get_seniority_assessment(
             job["title"], description, job_titles
+        )
+        posted_at = (
+            (detail or {}).get("posted_at")
+            or job.get("posted_at")
+            or job.get("first_published")
         )
         
 
@@ -64,6 +88,8 @@ def analyze_jobs(company_token, location_keyword=None, source=JOB_SOURCE):
             "title": job["title"],
             "location": job["location"]["name"],
             "url": job["absolute_url"],
+            "portal": source,
+            "posted_at": posted_at,
             "engineering_relevance_score": engineering_relevance_score,
             "seniority": seniority,
             "experience_matches": get_experience_matches(description),
@@ -75,11 +101,13 @@ def analyze_jobs(company_token, location_keyword=None, source=JOB_SOURCE):
 
 
 def main():
-    analyzed_jobs = analyze_jobs(COMPANY_TOKEN, LOCATION_FILTER, JOB_SOURCE)
+    company = get_company_config(COMPANY_KEY)
+    portal = company["portal"]
+    analyzed_jobs = analyze_jobs(company["board"], LOCATION_FILTER, portal)
 
     analysis = {
-        "company": COMPANY_TOKEN,
-        "source": JOB_SOURCE,
+        "company": COMPANY_KEY,
+        "portal": portal,
         "total_matching_jobs": len(analyzed_jobs),
         **build_seniority_summary(analyzed_jobs),
         "jobs": analyzed_jobs,

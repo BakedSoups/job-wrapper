@@ -25,7 +25,7 @@ def _normalize_job(job):
     if isinstance(location, dict):
         location = location.get("name", "")
 
-    return {
+    normalized_job = {
         "id": job["id"],
         "title": job.get("title", ""),
         "location": {"name": location},
@@ -34,3 +34,6 @@ def _normalize_job(job):
         # Greenhouse list endpoint, so no per-job request is needed.
         "content": job.get("descriptionHtml", ""),
     }
+    if job.get("publishedAt"):
+        normalized_job["posted_at"] = job["publishedAt"]
+    return normalized_job

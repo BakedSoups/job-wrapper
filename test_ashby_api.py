@@ -16,6 +16,7 @@ class AshbyApiTests(unittest.TestCase):
                     "location": "Oakland, CA",
                     "jobUrl": "https://jobs.ashbyhq.com/Example/posting-1",
                     "descriptionHtml": "<p>Build software.</p>",
+                    "publishedAt": "2026-12-10T09:00:00.000Z",
                 }
             ]
         }
@@ -36,6 +37,7 @@ class AshbyApiTests(unittest.TestCase):
                     "location": {"name": "Oakland, CA"},
                     "absolute_url": "https://jobs.ashbyhq.com/Example/posting-1",
                     "content": "<p>Build software.</p>",
+                    "posted_at": "2026-12-10T09:00:00.000Z",
                 }
             ],
         )

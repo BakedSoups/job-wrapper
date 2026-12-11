@@ -1,7 +1,21 @@
 {
-    "doordash": "doordashusa",
-    "figma": "figma",
-    "spacex": "spacex",
-    "anduril": "andurilindustries",
-    "databricks": "databricks"
+  "doordash": {"portal": "greenhouse", "board": "doordashusa"},
+  "figma": {"portal": "greenhouse", "board": "figma"},
+  "spacex": {"portal": "greenhouse", "board": "spacex"},
+  "anduril": {"portal": "greenhouse", "board": "andurilindustries"},
+  "databricks": {"portal": "greenhouse", "board": "databricks"},
+  "yerba_madre": {"portal": "greenhouse", "board": "yerbamadre"},
+  "adapture_renewables": {"portal": "greenhouse", "board": "adapturerenewables"},
+  "biosphere": {"portal": "greenhouse", "board": "biosphere"},
+  "everlaw": {"portal": "greenhouse", "board": "everlaw"},
+  "fictiv": {"portal": "greenhouse", "board": "fictiv"},
+  "recidiviz": {"portal": "greenhouse", "board": "recidiviz"},
+  "via": {"portal": "greenhouse", "board": "via"},
+  "planted": {"portal": "ashby", "board": "planted"},
+  "limelight_steel": {"portal": "ashby", "board": "limelight-steel"},
+  "honey_homes": {"portal": "ashby", "board": "Honey Homes"},
+  "clorox": {
+    "portal": "workday",
+    "board": "https://clorox.wd1.myworkdayjobs.com/en-US/clorox"
+  }
 }
