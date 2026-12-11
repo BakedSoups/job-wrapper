@@ -4,10 +4,15 @@ from job_analysis import matches_location
 
 
 class LocationMatchingTests(unittest.TestCase):
-    TARGET_CITIES = ("san_francisco", "oakland", "new_york")
+    TARGET_CITIES = ("san_francisco", "oakland", "new_york", "boston")
 
     def test_matches_each_target_city(self):
-        for location in ("San Francisco, CA", "Oakland, CA", "New York City, NY"):
+        for location in (
+            "San Francisco, CA",
+            "Oakland, CA",
+            "New York City, NY",
+            "Boston, MA",
+        ):
             with self.subTest(location=location):
                 self.assertTrue(matches_location(location, self.TARGET_CITIES))
 

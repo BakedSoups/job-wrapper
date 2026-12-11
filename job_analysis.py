@@ -29,6 +29,7 @@ LOCATION_ALIASES = {
     "san_francisco": ("sf", "san francisco"),
     "oakland": ("oakland",),
     "new_york": ("nyc", "new york city", "new york", "new-york", "newyork"),
+    "boston": ("boston",),
     "sunnyvale": ("sunnyvale",),
 }
 EXPERIENCE_PATTERNS = (
