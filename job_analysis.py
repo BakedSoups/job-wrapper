@@ -27,6 +27,8 @@ ENGINEERING_DESCRIPTION_PATTERN = (
 LOCATION_ALIASES = {
     "san_diego": ("sd", "san diego"),
     "san_francisco": ("sf", "san francisco"),
+    "oakland": ("oakland",),
+    "new_york": ("nyc", "new york city", "new york", "new-york", "newyork"),
     "sunnyvale": ("sunnyvale",),
 }
 EXPERIENCE_PATTERNS = (
@@ -104,16 +106,33 @@ def location_pattern(keyword):
     """Return the regex for a configured location or one of its aliases."""
     normalized_keyword = keyword.strip().lower()
 
-    for aliases in LOCATION_ALIASES.values():
-        if normalized_keyword in aliases:
+    for canonical_name, aliases in LOCATION_ALIASES.items():
+        if normalized_keyword == canonical_name or normalized_keyword in aliases:
             return rf"\b(?:{'|'.join(map(re.escape, aliases))})\b"
 
     raise ValueError(f"Unknown location keyword: {keyword}")
 
 
 def matches_location(location, keyword):
-    """Return whether a job location matches a configured location keyword."""
-    return re.search(location_pattern(keyword), location, re.IGNORECASE) is not None
+    """Return whether a location matches one or more configured city keywords.
+
+    ``keyword`` may be a single city or an iterable of cities. A multi-location
+    job matches when any of its declared locations is in the requested set.
+    """
+    if not location:
+        return False
+
+    keywords = (keyword,) if isinstance(keyword, str) else tuple(keyword)
+    # "South San Francisco" is a different city from San Francisco. Remove it
+    # before matching so an SF search does not include it accidentally.
+    searchable_location = re.sub(
+        r"\bsouth\s+san\s+francisco\b", "", location, flags=re.IGNORECASE
+    )
+    return any(
+        re.search(location_pattern(item), searchable_location, re.IGNORECASE)
+        is not None
+        for item in keywords
+    )
 
 
 

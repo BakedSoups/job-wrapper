@@ -13,7 +13,9 @@ from job_analysis import (
 
 
 COMPANY_TOKEN = "figma"
-LOCATION_FILTER = "sf"  # Examples: "sd", "san francisco", "sf", "sunnyvale"
+# Keep roles that are available in any of these cities. Multi-city listings are
+# retained and their complete location string is preserved in the output.
+LOCATION_FILTER = ("san_francisco", "oakland", "new_york")
 
 
 def analyze_jobs(company_token, location_keyword=None):
